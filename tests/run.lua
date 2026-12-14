@@ -1,7 +1,8 @@
 -- Headless spec suite: nvim --headless -u NONE -l tests/run.lua
 local plugin = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(plugin)
-vim.env.REX_SESSION, vim.env.TMUX, vim.env.WEZTERM_PANE, vim.env.WEZTERM_UNIX_SOCKET = nil, nil, nil, nil
+vim.env.REX_BLOCK, vim.env.REX_SESSION = nil, nil
+vim.env.TMUX, vim.env.WEZTERM_PANE, vim.env.WEZTERM_UNIX_SOCKET = nil, nil, nil
 
 local reviewr = require("reviewr").setup({ adapters = { "neovim-terminal", "filesystem-inbox" } })
 local ui = require("reviewr.ui")
@@ -344,9 +345,9 @@ end)
 test("copying in Rex also sends OSC 52, so a remote Neovim reaches the local clipboard", function()
   local sent
   package.loaded["vim.ui.clipboard.osc52"] = { copy = function() return function(lines) sent = lines end end }
-  vim.env.REX_SESSION = "session:test"
+  vim.env.REX_BLOCK = "block:test"
   require("reviewr.clipboard").copy("a\nb")
-  vim.env.REX_SESSION = nil
+  vim.env.REX_BLOCK = nil
   package.loaded["vim.ui.clipboard.osc52"] = nil
   eq(sent, { "a", "b" })
 end)
@@ -581,6 +582,31 @@ test("a pasted review cannot end the bracketed paste early", function()
   vim.env.REX_SESSION, vim.g.reviewr_agent = nil, nil
   require("reviewr.config").merge({ adapters = { "neovim-terminal", "filesystem-inbox" } })
   store.clear()
+end)
+
+test("Rex discovers agents in the current block's session without REX_SESSION", function()
+  local rex = require("reviewr.rex")
+  local terminals, executable = rex.terminals, vim.fn.executable
+  rex.terminals = function()
+    return {
+      { session_id = "session:here", block_id = "block:review" },
+      { session_id = "session:here", block_id = "block:own-agent", foreground = { argv0 = "codex", cwd = "/elsewhere" } },
+      { session_id = "session:other", block_id = "block:repo-agent", foreground = { argv0 = "codex", cwd = repo } },
+      { session_id = "session:other", block_id = "block:unrelated", foreground = { argv0 = "codex", cwd = "/elsewhere" } },
+    }
+  end
+  vim.fn.executable = function(bin) return bin == "rex" and 1 or executable(bin) end
+  vim.env.REX_BLOCK = "block:review"
+  local from_block = transport.detect(repo)
+  vim.env.REX_BLOCK, vim.env.REX_SESSION = nil, "session:here"
+  local from_session = transport.detect(repo)
+  vim.env.REX_SESSION = nil
+  rex.terminals, vim.fn.executable = terminals, executable
+  local function ids(candidates)
+    return vim.tbl_map(function(c) return c.id end, candidates)
+  end
+  eq(ids(from_block), { "block:repo-agent", "block:own-agent" })
+  eq(ids(from_session), ids(from_block))
 end)
 
 test("renames, non-ASCII paths, binary and CRLF files open with their real content", function()
