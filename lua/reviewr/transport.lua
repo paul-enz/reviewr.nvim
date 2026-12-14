@@ -99,14 +99,21 @@ local function tmux_candidates(repo_root)
   return cands
 end
 
-local function rex_cand(t, repo_root)
+local function rex_session(terminals)
+  for _, t in ipairs(terminals) do
+    if t.block_id == vim.env.REX_BLOCK then return t.session_id end
+  end
+  return vim.env.REX_SESSION
+end
+
+local function rex_cand(t, repo_root, session_id)
   local fg = t.foreground or {}
   local name
   for _, n in ipairs({ fg.argv0, fg.name, fg.invoked_path }) do
     if is_agent(basename(n)) then name = basename(n); break end
   end
   if not name or t.block_id == vim.env.REX_BLOCK then return nil end
-  local own = t.session_id == vim.env.REX_SESSION
+  local own = t.session_id == session_id
   local here = in_repo(fg.cwd, repo_root)
   local title = (t.title and t.title ~= "") and t.title or t.block_label or t.block_id
   return {
@@ -124,9 +131,11 @@ end
 -- Every agent in Neovim's own Rex session, wherever it works, and agents in
 -- other sessions that work in the repo.
 function M.rex_candidates(repo_root)
+  local terminals = require("reviewr.rex").terminals()
+  local session_id = rex_session(terminals)
   local cands = {}
-  for _, t in ipairs(require("reviewr.rex").terminals()) do
-    local c = rex_cand(t, repo_root)
+  for _, t in ipairs(terminals) do
+    local c = rex_cand(t, repo_root, session_id)
     if c and (c.own or c.here) then table.insert(cands, c) end
   end
   return cands
@@ -134,8 +143,9 @@ end
 
 -- The agent running in one Rex terminal, if it still runs one.
 function M.rex_candidate(block_id)
-  for _, t in ipairs(require("reviewr.rex").terminals()) do
-    if t.block_id == block_id then return rex_cand(t, nil) end
+  local terminals = require("reviewr.rex").terminals()
+  for _, t in ipairs(terminals) do
+    if t.block_id == block_id then return rex_cand(t, nil, rex_session(terminals)) end
   end
   return nil
 end

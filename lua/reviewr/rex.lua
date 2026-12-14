@@ -36,7 +36,8 @@ return out
 ]]
 
 function M.available()
-  return vim.env.REX_SESSION ~= nil and vim.env.REX_SESSION ~= "" and vim.fn.executable("rex") == 1
+  local in_rex = (vim.env.REX_BLOCK or "") ~= "" or (vim.env.REX_SESSION or "") ~= ""
+  return in_rex and vim.fn.executable("rex") == 1
 end
 
 local function json(args, input)
