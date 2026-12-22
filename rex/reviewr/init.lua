@@ -16,7 +16,7 @@ M.config = {
   -- the share of the row the focused terminal keeps
   ratio = 0.4,
   -- programs that count as agents, matched by executable name
-  agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi" },
+  agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi", "rovo", "atlassian_cli_rovodev" },
 }
 
 local LABEL = "review"
