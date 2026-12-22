@@ -243,6 +243,22 @@ test("send pastes into a terminal running an agent", function()
   vim.cmd("bwipeout!")
 end)
 
+test("send finds both the Rovo CLI launcher and its running binary", function()
+  local bin = vim.fn.tempname()
+  vim.fn.mkdir(bin, "p")
+  for _, name in ipairs({ "rovo", "atlassian_cli_rovodev" }) do
+    sh("ln -s /bin/cat " .. bin .. "/" .. name)
+    vim.cmd("tabnew | terminal " .. bin .. "/" .. name)
+    local chan = vim.bo.channel
+    local found = vim.wait(2000, function()
+      local cands = transport.detect(repo)
+      return #cands == 1 and cands[1].id == chan
+    end, 50)
+    vim.cmd("bwipeout!")
+    eq(found, true, name)
+  end
+end)
+
 test("the agents option names which programs count; a paired agent always does", function()
   local bin = vim.fn.tempname()
   vim.fn.mkdir(bin, "p")
@@ -735,6 +751,12 @@ test("cmd+r in an agent's terminal opens a review paired with it, then hides and
     fg, "block:A")
   eq(vim.tbl_map(function(c) return c.method end, calls), { "session.move_block", "session.focus_block" })
   eq(calls[1].params.anchor_block_id, "block:A")
+end)
+
+test("cmd+r pairs the review with the running Rovo CLI binary", function()
+  local fg = { ["block:A"] = { argv0 = "/bin/atlassian_cli_rovodev", cwd = "/repo" } }
+  local calls = rex_toggle({ { block_id = "block:A", window_id = "w" } }, fg, "block:A")
+  eq(calls[1].params.layout.block.label, "review:block:A")
 end)
 
 test("cmd+r elsewhere keeps one unpaired review per repository per window", function()

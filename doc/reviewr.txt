@@ -104,7 +104,8 @@ CONFIGURATION                                           *reviewr-config*
     keymaps = true,              -- false, or a table such as { send = "S" }
     files_panel_height = 10,     -- rows of the changed-files panel
     adapters = { "neovim-terminal", "tmux", "rex", "wezterm", "filesystem-inbox" },
-    agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi" },
+    agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi",
+               "rovo", "atlassian_cli_rovodev" },
   })
 <
 

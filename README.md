@@ -164,7 +164,7 @@ All buffer-local and remappable through the `keymaps` option or `require("review
 
 ## Agents
 
-`s` pastes the review into a running agent (`claude`, `codex`, `opencode`, `aider`, `goose`, `cline`, `pi`, or the programs the `agents` option names; a review paired with an agent always recognises it). It looks in:
+`s` pastes the review into a running agent (`claude`, `codex`, `opencode`, `aider`, `goose`, `cline`, `pi`, Rovo CLI (`rovo` or its running binary `atlassian_cli_rovodev`), or the programs the `agents` option names; a review paired with an agent always recognises it). It looks in:
 
 1. Neovim `:terminal`s whose processes include an agent;
 2. tmux panes in the repo running an agent (inside tmux);
@@ -213,7 +213,7 @@ require("reviewr").setup({
   keymaps = true,              -- false, or a table such as { send = "S" }
   files_panel_height = 10,     -- rows of the changed-files panel
   adapters = { "neovim-terminal", "tmux", "rex", "wezterm", "filesystem-inbox" },
-  agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi" }, -- programs that count as agents
+  agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi", "rovo", "atlassian_cli_rovodev" }, -- programs that count as agents
 })
 ```
 

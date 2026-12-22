@@ -17,7 +17,7 @@ M.defaults = {
   files_panel_height = 10, -- rows of the changed-files panel, under its title
   adapters = { "neovim-terminal", "tmux", "rex", "wezterm", "filesystem-inbox" },
   -- programs that count as agents, matched by executable name
-  agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi" },
+  agents = { "claude", "codex", "opencode", "aider", "goose", "cline", "pi", "rovo", "atlassian_cli_rovodev" },
 }
 
 return M
